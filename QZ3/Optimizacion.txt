@@ -1,0 +1,79 @@
+1. Eliminar un ciclo interno usando un Conjunto (set)Cuándo usarlo: Cuando tienes dos ciclos for anidados buscando si un elemento existe, si hay duplicados o buscando la intersección entre dos listas.Por qué funciona: Buscar x in lista cuesta $O(n)$, pero buscar x in conjunto cuesta $O(1)$.Python#  LENTO: O(n^2) - Dos ciclos anidados (o un 'in' dentro de un 'for')
+
+def encontrar_comunes_lento(lista1, lista2):
+    comunes = []
+    for x in lista1:           # O(n)
+        if x in lista2:        # O(n) por cada iteración -> Total O(n^2)
+            comunes.append(x)
+    return comunes
+
+#  OPTIMIZADO: O(n) - Un solo recorrido usando set()
+def encontrar_comunes_rapido(lista1, lista2):
+    set2 = set(lista2)         # Convertir a set cuesta O(n) una sola vez
+    comunes = []
+    for x in lista1:           # O(n)
+        if x in set2:          # Buscar en set cuesta O(1) -> Total O(n)
+            comunes.append(x)
+    return comunes
+
+2. Reemplazar búsquedas por parejas usando un Diccionario (dict)
+Cuándo usarlo: Cuando te piden encontrar dos elementos que sumen un objetivo (Two Sum), contar frecuencias de elementos, o agrupar datos sin recorrer la lista múltiples veces.
+
+Python
+#  LENTO: O(n^2) - Comparar cada elemento con todos los demás
+def contar_frecuencias_lento(arr):
+    conteo = {}
+    for x in arr:                    # O(n)
+        conteo[x] = arr.count(x)     # .count() recorre toda la lista O(n) -> Total O(n^2)
+    return conteo
+
+#  OPTIMIZADO: O(n) - Un solo pase acumulando en diccionario
+def contar_frecuencias_rapido(arr):
+    conteo = {}
+    for x in arr:                    # O(n)
+        conteo[x] = conteo.get(x, 0) + 1  # Acceso y suma en dict es O(1) -> Total O(n)
+    return conteo
+
+
+Ordenar primero + Dos Punteros (Two Pointers)Cuándo usarlo: Cuando no puedes usar memoria extra (o te piden el resultado ordenado) y tienes ciclos anidados comparando extremos o parejas.Complejidad: Bajas de $O(n^2)$ a $O(n \log n)$ (lo que cuesta ordenar).
+
+Python#  LENTO: O(n^2) - Probar todas las parejas posibles
+def existe_suma_lento(arr, objetivo):
+    n = len(arr)
+    for i in range(n):
+        for j in range(i + 1, n):
+            if arr[i] + arr[j] == objetivo:
+                return True
+    return False
+
+#  OPTIMIZADO: O(n log n) - Ordenar + mover dos índices desde los extremos
+def existe_suma_punteros(arr, objetivo):
+    arr.sort()                 # O(n log n)
+    izq, der = 0, len(arr) - 1
+    while izq < der:           # O(n)
+        suma = arr[izq] + arr[der]
+        if suma == objetivo:
+            return True
+        elif suma < objetivo:
+            izq += 1
+        else:
+            der -= 1
+    return False
+
+
+ Memoización para Recursión RepetitivaCuándo usarlo: Cuando una función recursiva llama a dos o más ramas con subproblemas que se repiten (como Fibonacci, escaleras, caminos en una cuadrícula).Complejidad: Bajas de exponencial $O(2^n)$ a lineal $O(n)$.
+
+Python#  LENTO: O(2^n) - Recalcula los mismos valores millones de veces
+def escaleras_lento(n):
+    if n <= 2:
+        return n
+    return escaleras_lento(n - 1) + escaleras_lento(n - 2)
+
+#  OPTIMIZADO: O(n) - Guarda en diccionario cada resultado calculado
+def escaleras_rapido(n, memo={}):
+    if n in memo:              # Si ya lo calculé, lo devuelvo en O(1)
+        return memo[n]
+    if n <= 2:
+        return n
+    memo[n] = escaleras_rapido(n - 1, memo) + escaleras_rapido(n - 2, memo)
+    return memo[n]
