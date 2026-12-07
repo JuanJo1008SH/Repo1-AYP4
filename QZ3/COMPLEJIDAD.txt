@@ -1,0 +1,162 @@
+"""
+===============================================================================
+GUÍA RÁPIDA DE EXAMEN: COMPLEJIDAD TEMPORAL (BIG-O), TEOREMA MAESTRO Y OPTIMIZACIÓN
+===============================================================================
+
+1. JERARQUÍA DE COMPLEJIDAD (De más rápida a más lenta)
+-------------------------------------------------------------------------------
+O(1) < O(log log n) < O(log n) < O(n) < O(n log n) < O(n^2) < O(n^3) < O(2^n) < O(n!)
+
+Reglas de simplificación:
+- Constantes se eliminan: O(5n + 10) -> O(n)
+- Suma (código secuencial): Gana el término mayor -> O(n^2 + n) -> O(n^2)
+- Producto (ciclos anidados): Se multiplican -> O(n) * O(log n) -> O(n log n)
+"""
+
+# =============================================================================
+# 2. PATRONES VISUALES DE COMPLEJIDAD TEMPORAL
+# =============================================================================
+
+# O(1) - Constante: No depende del tamaño 'n'
+def ejemplo_constante(arr):
+    return arr[0]  # O(1)
+
+def ciclo_fijo(n):
+    for i in range(100):  # Límite constante -> O(1)
+        pass
+
+
+# O(log n) - Logarítmico: El contador se multiplica o divide por una constante
+def ejemplo_logaritmico(n):
+    i = 1
+    while i < n:
+        i = i * 2  # Saltos exponenciales -> O(log n)
+
+
+# O(log(log n)) - Doble logarítmico: El contador crece por potencias
+def ejemplo_doble_log(n):
+    i = 2
+    while i < n:
+        i = i * i  # O(log(log n))
+
+
+# O(n) - Lineal: Recorrido simple de 1 en 1 (o pasos constantes)
+def ejemplo_lineal(arr):
+    suma = 0
+    for x in arr:  # O(n)
+        suma += x
+    return suma
+
+
+# O(n log n) - Cuasi-lineal: Ciclo lineal con ciclo logarítmico adentro
+def ejemplo_n_log_n(n):
+    for i in range(n):       # O(n)
+        j = n
+        while j > 1:         # O(log n)
+            j = j // 2       # Total: O(n log n)
+
+
+# O(n^2) - Cuadrático: Dos ciclos anidados dependientes de 'n'
+def ejemplo_cuadratico(n):
+    for i in range(n):
+        for j in range(i):   # Sumatoria n(n-1)/2 -> O(n^2)
+            pass
+
+
+# =============================================================================
+# 3. TEOREMA MAESTRO: T(n) = a * T(n / b) + O(n^k)
+# =============================================================================
+"""
+CÓMO SACAR LAS VARIABLES DEL CÓDIGO:
+- a: Cantidad de llamadas recursivas que SE EJECUTAN por nivel.
+     (Cuidado: si hay un if/else con una llamada en cada rama, solo se ejecuta 1 -> a = 1).
+- b: Factor por el que se divide 'n' en cada llamada (ej: n // 2 -> b = 2).
+- k: Exponente de la complejidad del trabajo AFUERA de la recursión (arriba, medio o abajo):
+     * Solo ifs / sumas / retornos -> O(1) -> k = 0
+     * 1 ciclo simple o partir lista -> O(n) -> k = 1
+     * 2 ciclos anidados -> O(n^2) -> k = 2
+
+COMPARACIÓN FINAL (a vs b^k):
+1. Si a > b^k  -->  O(n ^ log_b(a))   (Domina la recursión)
+2. Si a == b^k -->  O(n^k * log n)    (Equilibrio)
+3. Si a < b^k  -->  O(n^k)            (Domina el trabajo extra)
+"""
+
+# Ejemplo A: Búsqueda Binaria -> a=1, b=2, k=0 -> b^k = 1 -> Empate -> O(log n)
+def busqueda_binaria(arr, target, izq, der):
+    if izq > der:
+        return -1
+    mid = (izq + der) // 2
+    if arr[mid] == target:
+        return mid
+    elif arr[mid] > target:
+        return busqueda_binaria(arr, target, izq, mid - 1)  # Solo 1 llamada se ejecuta
+    else:
+        return busqueda_binaria(arr, target, mid + 1, der)
+
+
+# Ejemplo B: Tipo Merge Sort -> a=2, b=2, k=1 -> b^k = 2 -> Empate -> O(n log n)
+def merge_sort_esquema(arr):
+    n = len(arr)
+    if n <= 1:
+        return arr
+    mitad = n // 2
+    izq = merge_sort_esquema(arr[:mitad])   # Llamada 1 (n/2)
+    der = merge_sort_esquema(arr[mitad:])   # Llamada 2 (n/2)
+    
+    # Trabajo extra afuera: ciclo lineal -> O(n) -> k = 1
+    for x in arr:
+        pass
+    return izq + der
+
+
+# Ejemplo C: T(n) = 4T(n/2) + O(n) -> a=4, b=2, k=1 -> b^k = 2 -> a > b^k -> O(n^2)
+def recursion_pesada(n):
+    if n <= 1:
+        return 1
+    # 4 llamadas dividiendo entre 2
+    r1 = recursion_pesada(n // 2)
+    r2 = recursion_pesada(n // 2)
+    r3 = recursion_pesada(n // 2)
+    r4 = recursion_pesada(n // 2)
+    
+    # Trabajo extra lineal -> k = 1
+    for i in range(n):
+        pass
+    return r1 + r2 + r3 + r4
+
+
+# =============================================================================
+# 4. OPTIMIZACIÓN DE CÓDIGO (De O(n^2) o O(2^n) a O(n))
+# =============================================================================
+
+# PATRÓN 1: Buscar duplicados usando set() -> Baja de O(n^2) a O(n)
+def tiene_duplicados_optimizado(lista):
+    vistos = set()  # Buscar 'in' en un set cuesta O(1)
+    for num in lista:
+        if num in vistos:
+            return True
+        vistos.add(num)
+    return False
+
+
+# PATRÓN 2: Suma de dos números (Two Sum) usando diccionario -> Baja de O(n^2) a O(n)
+def dos_numeros_suman(lista, objetivo):
+    vistos = {}
+    for i, num in enumerate(lista):
+        complemento = objetivo - num
+        if complemento in vistos:
+            return (vistos[complemento], i)
+        vistos[num] = i
+    return None
+
+
+# PATRÓN 3: Memoización en recursión -> Baja de O(2^n) a O(n)
+memo = {}
+def fibonacci_optimizado(n):
+    if n <= 1:
+        return n
+    if n in memo:
+        return memo[n]
+    memo[n] = fibonacci_optimizado(n - 1) + fibonacci_optimizado(n - 2)
+    return memo[n]
